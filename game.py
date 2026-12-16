@@ -986,9 +986,9 @@ HOWTO_SLIDES = [
     {"emoji": "🎲", "title": "Special rounds ahead",
      "text": "Predictions, fibbage, drawing, lightning rounds, and a "
              "wager finale. Each one explains itself before it starts."},
-    {"emoji": "🏆", "title": "Everyone gets an award",
-     "text": "Leaderboards along the way, final standings at the end, "
-             "and a superlative award for every player."},
+    {"emoji": "🏆", "title": "Awards at the end",
+     "text": "Leaderboards along the way, final standings, and "
+             "superlative awards when it's over."},
 ]
 
 class Game:
