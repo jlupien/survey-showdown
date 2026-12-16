@@ -972,6 +972,19 @@ def theme_from_deck(deck):
     return dict(THEMES["christmas"])
 
 
+def practice_question():
+    """Unscored tutorial question with fictional people. Normal
+    countdown/intro/timer so players learn the real rhythm."""
+    return Question(
+        "pizza_topping",
+        "Whose favorite pizza topping is mushrooms?",
+        "Mushrooms", ["practice:ana"], featured_id=None, kind="whose",
+        options=[{"id": "practice:ben", "label": "Ben"},
+                 {"id": "practice:ana", "label": "Ana"},
+                 {"id": "practice:dan", "label": "Dan"},
+                 {"id": "practice:cara", "label": "Cara"}],
+        extra={"practice": True})
+
 HOWTO_SLIDES = [
     {"emoji": "📺", "title": "How to play",
      "text": "Questions come from the survey everyone filled out. "
@@ -1076,10 +1089,12 @@ class Game:
             self.questions = generate_questions(self.respondents, count,
                                                 seed=self.seed)
         self._ensure_consensus(count)
+        if self.config.get("PRACTICE") and not (self.deck and self.deck.get("practice") is False):
+            self.questions.insert(0, practice_question())
         total = len(self.questions)
         for i, q in enumerate(self.questions):
             q.stage = FIRST_STAGE.get(q.kind, "answer")
-            if q.kind in ("whose", "consensus"):
+            if q.kind in ("whose", "consensus") and not q.extra.get("practice"):
                 self._make_choices(q, lightning=self._is_lightning(i, total))
         for p in self.players.values():
             p.score = 0
@@ -1128,6 +1143,9 @@ class Game:
             self.questions = self.questions[:count]
 
     def _is_lightning(self, index, total):
+        if index < len(self.questions) and \
+                self.questions[index].extra.get("practice"):
+            return False
         if index < len(self.questions) and \
                 self.questions[index].extra.get("lightning"):
             return True
@@ -1422,7 +1440,16 @@ class Game:
                   "featured_id": question.featured_id,
                   "speed": round(fraction, 3), "detail": ""}
         deferred = question.kind in ("majority", "fibbage", "drawing")
-        if own and question.kind in ("whose", "what_is", "odd_one_out"):
+        if question.extra.get("practice"):
+            correct = choice_id in question.correct_ids
+            result["correct"] = correct
+            result["outcome"] = "exact" if correct else "wrong"
+            would = self.config["BASE_POINTS"] + int(
+                self.config["SPEED_BONUS"] * fraction) if correct else 0
+            result["detail"] = ("Practice: that would have been %d points"
+                                % would if correct else
+                                "Practice: no points at stake")
+        elif own and question.kind in ("whose", "what_is", "odd_one_out"):
             pass  # your own answer: no points, streak untouched
         elif deferred:
             pass  # scored at reveal, when votes are known
@@ -1468,7 +1495,8 @@ class Game:
                     player.correct_count += 1
             else:
                 player.streak = 0
-        player.answered_count += 1
+        if not question.extra.get("practice"):
+            player.answered_count += 1
         player.answers[self.q_index] = result
         self._maybe_auto_reveal()
         return result
@@ -2086,11 +2114,13 @@ class Game:
                             for r in self.respondents],
             "question_number": sum(
                 1 for q in self.questions[:self.q_index + 1]
-                if q.kind not in ("interstitial", "leaderboard"))
+                if q.kind not in ("interstitial", "leaderboard")
+                and not q.extra.get("practice"))
                 if question else 0,
             "question_total": sum(
                 1 for q in self.questions
-                if q.kind not in ("interstitial", "leaderboard")),
+                if q.kind not in ("interstitial", "leaderboard")
+                and not q.extra.get("practice")),
             "lightning": self.lightning and self.phase in ("question", "reveal"),
             "config": {
                 "question_seconds": self.config["QUESTION_SECONDS"],
@@ -2142,6 +2172,7 @@ class Game:
                         entry["name"] = "Drawing"
                     choices.append(entry)
             state["question"] = {
+                "practice": bool(question.extra.get("practice")),
                 "kind": question.kind,
                 "stage": question.stage,
                 "label": question.label,

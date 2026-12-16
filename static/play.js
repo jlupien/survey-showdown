@@ -386,9 +386,9 @@ function renderGame() {
     const submitted = !!(state.me.my_submitted || mine);
     if (phase === "question" && stage === "countdown") {
       /* Breather before the intro: no prompt/label/type yet. */
-      html += `<p class="step-label">Question ${state.question_number} of ${state.question_total}</p>`;
+      html += `<p class="step-label">${q.practice ? "🎓 Practice question · no points" : `Question ${state.question_number} of ${state.question_total}`}</p>`;
     } else {
-      html += `<p class="step-label">Question ${state.question_number} of ${state.question_total}
+      html += `<p class="step-label">${q.practice ? "🎓 Practice question · no points" : `Question ${state.question_number} of ${state.question_total}`}
              ${state.lightning ? "· ⚡ LIGHTNING · double points" : ""}</p>
              <div class="q-label">${esc(q.label || "")}</div>
              <div class="q-prompt${stage === "intro" || stage === "stage_intro" ? " intro-prompt" : ""}">${esc(q.prompt)}</div>`;
@@ -404,7 +404,9 @@ function renderGame() {
     }
     if (phase === "question" && stage === "countdown") {
       html += `<div class="status-card intro-card countdown-card">
-          <div class="countdown-title phone-countdown-title">${state.question_number === 1
+          <div class="countdown-title phone-countdown-title">${q.practice
+            ? "🎓 Practice round in…"
+            : state.question_number === 1
             ? esc(theme.emoji) + " Game starting in… " + esc(theme.emoji)
             : "Next question in…"}</div>
           <div class="intro-count phone-intro-count" id="intro-count"></div>
@@ -415,9 +417,11 @@ function renderGame() {
       /* Read-it-first intro: type + how-to + countdown, no inputs yet. */
       const [typeTitle, howTo] = introInfo(kind);
       html += `<div class="status-card intro-card">
-          ${state.question_number === 1
+          ${q.practice
+            ? `<div class="intro-launch phone-launch">🎓 Practice · no points</div>`
+            : state.question_number === 1
             ? `<div class="intro-launch phone-launch">${esc(theme.launch)}</div>` : ""}
-          <div class="intro-type phone-intro-type">${esc(typeTitle)}</div>
+          <div class="intro-type phone-intro-type">${esc(q.practice ? "Practice question" : typeTitle)}</div>
           <p class="intro-howto phone-intro-howto">${esc(howTo)}</p>
           <div class="intro-count phone-intro-count" id="intro-count"></div>
           <div class="intro-get-ready">Get ready…</div>

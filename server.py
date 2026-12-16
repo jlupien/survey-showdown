@@ -32,6 +32,7 @@ CONFIG = {
     "QUESTION_SECONDS": 10,     # answer-stage seconds (after intro)
     "COUNTDOWN_SECONDS": 3,     # "next question in 3...2...1..." beat
                                 # before the intro (0 = off)
+    "PRACTICE": True,           # unscored practice question first
     "HOWTO_SECONDS": 4.5,       # per how-to-play slide after the lobby
     "STAGE_INTRO_SECONDS": 3,   # beat between write->pick / draw->vote
     "INTRO_SECONDS": 4,         # read-the-question stage before choices

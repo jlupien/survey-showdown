@@ -330,7 +330,7 @@ function render() {
     const stage = q.stage || "answer";
     const reveal = phase === "reveal" ? state.reveal : null;
     let html = `<div class="q-meta">
-        <span class="q-count">Question ${state.question_number} of ${state.question_total}</span>
+        <span class="q-count">${q.practice ? "🎓 Practice question · no points" : `Question ${state.question_number} of ${state.question_total}`}</span>
         ${state.lightning ? '<span class="lightning-badge">⚡ LIGHTNING ROUND · double points ⚡</span>' : ""}
       </div>
       <div class="q-label${phase === "reveal" ? " reveal-label" : ""}">${esc(q.label || "")}</div>
@@ -340,10 +340,12 @@ function render() {
          No prompt, no type title, no choices, not even the lightning
          badge (that would spoil what's coming). */
       html = `<div class="q-meta">
-          <span class="q-count">Question ${state.question_number} of ${state.question_total}</span>
+          <span class="q-count">${q.practice ? "🎓 Practice question · no points" : `Question ${state.question_number} of ${state.question_total}`}</span>
         </div>
         <div class="countdown-wrap">
-          <div class="countdown-title">${state.question_number === 1
+          <div class="countdown-title">${q.practice
+            ? "🎓 Practice round in…"
+            : state.question_number === 1
             ? esc(theme.emoji) + " Game starting in… " + esc(theme.emoji)
             : "Next question in…"}</div>
           <div class="intro-count countdown-count" id="intro-count"></div>
@@ -357,13 +359,15 @@ function render() {
       /* Read-it-first intro: prompt + how-to + countdown, no choices. */
       const [typeTitle, howTo] = introInfo(kind);
       html = `<div class="q-meta">
-          <span class="q-count">Question ${state.question_number} of ${state.question_total}</span>
+          <span class="q-count">${q.practice ? "🎓 Practice question · no points" : `Question ${state.question_number} of ${state.question_total}`}</span>
           ${state.lightning ? '<span class="lightning-badge">⚡ LIGHTNING ROUND · double points ⚡</span>' : ""}
         </div>
         <div class="intro-wrap">
-          ${state.question_number === 1
+          ${q.practice
+            ? `<div class="intro-launch">🎓 Practice · no points</div>`
+            : state.question_number === 1
             ? `<div class="intro-launch">${esc(theme.launch)}</div>` : ""}
-          <div class="intro-type">${esc(typeTitle)}</div>
+          <div class="intro-type">${esc(q.practice ? "Practice question" : typeTitle)}</div>
           <div class="q-label">${esc(q.label || "")}</div>
           <div class="q-prompt intro-prompt">${esc(q.prompt)}</div>
           <p class="intro-howto">${esc(howTo)}</p>
@@ -385,7 +389,7 @@ function render() {
         (kind === "fibbage" ? "One of these answers is real. The rest are fakes!" :
          kind === "drawing" ? "Everyone's drawings are in. Pick your favorite!" : "");
       html = `<div class="q-meta">
-          <span class="q-count">Question ${state.question_number} of ${state.question_total}</span>
+          <span class="q-count">${q.practice ? "🎓 Practice question · no points" : `Question ${state.question_number} of ${state.question_total}`}</span>
           ${state.lightning ? '<span class="lightning-badge">⚡ LIGHTNING ROUND · double points ⚡</span>' : ""}
         </div>
         <div class="intro-wrap">

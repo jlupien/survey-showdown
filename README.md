@@ -76,7 +76,10 @@ Starting the game shows five how-to-play slides on the TV (about
 4.5 seconds each, Space for next, S to skip all): watch the TV and
 answer on your phone, faster answers earn a bigger speed bonus,
 duplicate answers all score, own-question rules, special rounds, and
-awards at the end. A deck can opt out with `"howto": false` or
+awards at the end. Then one unscored practice question with fictional
+people (Ana, Ben, Cara, Dan) at full countdown/intro/timer speed, so
+the first real question is nobody's tutorial. A deck can opt out of
+practice with `"practice": false`. A deck can opt out with `"howto": false` or
 supply its own slide list.
 
 Phones have a **Leave game** button in the lobby and at the end, which

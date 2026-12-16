@@ -795,6 +795,28 @@ class TestHowto(unittest.TestCase):
         self.assertEqual(game2.phase, "question")
 
 
+class TestPractice(unittest.TestCase):
+    def test_practice_unscored_and_unnumbered(self):
+        cfg = dict(CONFIG, PRACTICE=True)
+        game = g.Game(respondents(), cfg, seed=1)
+        p = game.join("A", "🎄", None)
+        game.start(question_count=3)
+        q = game.current_question
+        self.assertTrue(q.extra.get("practice"))
+        self.assertEqual([o["label"] for o in q.options],
+                         ["Ben", "Ana", "Dan", "Cara"])
+        state = game.state_for(p.token)
+        self.assertEqual(state["question_number"], 0)
+        self.assertEqual(state["question_total"], 3)
+        q.stage = "answer"
+        result = game.answer(p.token, "practice:ana")
+        self.assertTrue(result["correct"])
+        self.assertEqual(result["points"], 0)
+        self.assertEqual(p.score, 0)
+        self.assertEqual(p.streak, 0)
+        self.assertEqual(p.answered_count, 0)
+
+
 class TestStaticAssets(unittest.TestCase):
     def test_play_js_has_no_undefined_render(self):
         # Regression: play.js used render._key with no render() defined
