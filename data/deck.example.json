@@ -1,0 +1,47 @@
+{
+  "_comment": "Copy to data/deck.json (gitignored) and edit. Each entry is one question, in order. 'person' matches a survey name (unique first name ok). 'category' is a key like pizza_topping or the form header. Optional 'prompt' overrides phrasing; optional 'answer' overrides answer text. Special types: consensus (best cook), prediction (how many people said X; 'answer' picks X), this_or_that, majority (live vote), odd_one_out, fibbage (write a fake, pick the real), drawing, wager (final bet; put it last). Specials auto-pick details from the data when person/category are omitted. This example uses the fake sample people.",
+  "questions": [
+    {
+      "person": "Test Ana",
+      "category": "pizza_topping"
+    },
+    {
+      "person": "Test Hugo",
+      "category": "useless_talent"
+    },
+    {
+      "type": "consensus",
+      "category": "best_cook"
+    },
+    {
+      "type": "prediction",
+      "category": "candy"
+    },
+    {
+      "type": "this_or_that",
+      "category": "pizza_topping"
+    },
+    {
+      "type": "odd_one_out",
+      "person": "Test Ben"
+    },
+    {
+      "type": "fibbage",
+      "person": "Test Cara",
+      "category": "useless_talent"
+    },
+    {
+      "type": "majority",
+      "category": "movie"
+    },
+    {
+      "type": "drawing",
+      "person": "Test Fay",
+      "category": "dream_vacation"
+    },
+    {
+      "type": "wager",
+      "category": "candy"
+    }
+  ]
+}

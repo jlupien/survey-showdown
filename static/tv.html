@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Eve Favorites Game</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<canvas id="snow"></canvas>
+<canvas id="confetti"></canvas>
+<main class="screen" id="screen"></main>
+
+<div id="host-controls">
+  <div class="row">
+    <button class="btn-primary" id="advance-btn">Start game</button>
+  </div>
+  <div class="row">
+    <button class="btn-ghost" id="skip-btn">Skip question</button>
+    <button class="btn-ghost" id="end-btn">End game</button>
+    <button class="btn-ghost" id="restart-btn">Back to lobby</button>
+  </div>
+  <div class="row">
+    <button class="btn-ghost" id="mute-btn">🔊 Sound on</button>
+    <button class="btn-ghost" id="fullscreen-btn">⛶ Fullscreen</button>
+    <button class="btn-ghost" id="hide-btn">Hide (H)</button>
+  </div>
+  <div class="keys">SPACE advance · S skip · H hide controls · M mute · F fullscreen</div>
+</div>
+
+<script src="/static/tv.js"></script>
+</body>
+</html>

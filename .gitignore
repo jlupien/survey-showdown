@@ -1,0 +1,8 @@
+# Real family survey data must never be committed. Sample data only.
+data/responses*.csv
+data/*-responses.csv
+data/real*.csv
+data/deck.json
+__pycache__/
+*.pyc
+.DS_Store

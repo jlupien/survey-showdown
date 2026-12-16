@@ -1,0 +1,365 @@
+{
+ "_comment": "TEST DECK C: short 12-question game, kid-friendly pacing, longer timers. Validate/play like deck A.",
+ "respondents": [
+  {
+   "name": "Test Ana",
+   "answers": {
+    "board_game": "Catan",
+    "best_cook": "Test Jules",
+    "group_chat_role": "Chief meme sender",
+    "breakfast": "Blueberry pancakes",
+    "dinner": "Lasagna",
+    "drink": "Iced tea",
+    "holiday": "Thanksgiving",
+    "movie": "The Princess Bride",
+    "show": "Ted Lasso",
+    "book": "Pride and Prejudice",
+    "store": "Target",
+    "obsession": "Sourdough starters",
+    "candy": "Reese's",
+    "dance_move": "The sprinkler",
+    "ice_cream": "Mint chocolate chip",
+    "dream_vacation": "Kyoto",
+    "smell": "Fresh bread",
+    "emoji": "\ud83d\ude02",
+    "pizza_topping": "Mushrooms",
+    "useless_talent": "Can wiggle my ears",
+    "fun_fact": "Once won a pie-eating contest"
+   }
+  },
+  {
+   "name": "Test Ben",
+   "answers": {
+    "board_game": "Azul",
+    "best_cook": "Test Ana",
+    "group_chat_role": "Birthday reminder",
+    "breakfast": "Oatmeal with berries",
+    "dinner": "Thai green curry",
+    "drink": "Hot cocoa",
+    "holiday": "Halloween",
+    "movie": "Spirited Away",
+    "show": "The Great British Bake Off",
+    "book": "The Name of the Wind",
+    "store": "A big bookstore",
+    "obsession": "Watercolor painting",
+    "candy": "Sour Patch Kids",
+    "dance_move": "Shimmy",
+    "ice_cream": "Mango sorbet",
+    "dream_vacation": "Iceland",
+    "smell": "Rain on pavement",
+    "emoji": "\ud83e\udd79",
+    "pizza_topping": "Mushrooms",
+    "useless_talent": "Can name every capital in Europe",
+    "fun_fact": "Speaks four languages"
+   }
+  },
+  {
+   "name": "Test Cara",
+   "answers": {
+    "board_game": "Photosynthesis",
+    "best_cook": "Test Elena",
+    "group_chat_role": "Photo dumper",
+    "breakfast": "Granola and yogurt",
+    "dinner": "Mushroom risotto",
+    "drink": "Sparkling water",
+    "holiday": "Fourth of July",
+    "movie": "Arrival",
+    "show": "Severance",
+    "book": "The Left Hand of Darkness",
+    "store": "A hardware store",
+    "obsession": "Restoring old radios",
+    "candy": "Licorice allsorts",
+    "dance_move": "The twist",
+    "ice_cream": "Pistachio",
+    "dream_vacation": "The Faroe Islands",
+    "smell": "Cedar wood",
+    "emoji": "\ud83d\ude42",
+    "pizza_topping": "Olives",
+    "useless_talent": "Can identify trees by their bark",
+    "fun_fact": "Once built a boat in a garage"
+   }
+  },
+  {
+   "name": "Test Dan",
+   "answers": {
+    "board_game": "Chess",
+    "best_cook": "Test Jules",
+    "group_chat_role": "Silent lurker",
+    "breakfast": "Bacon and eggs",
+    "dinner": "Burgers",
+    "drink": "Root beer",
+    "holiday": "New Year's Eve",
+    "movie": "Jurassic Park",
+    "show": "Bluey",
+    "book": "Percy Jackson",
+    "store": "Lego Store",
+    "obsession": "Trading cards",
+    "candy": "Kit Kat",
+    "dance_move": "Robot",
+    "ice_cream": "Cookies and cream",
+    "dream_vacation": "Banff",
+    "smell": "Pine trees",
+    "emoji": "\ud83d\udd25",
+    "pizza_topping": "Cheese only",
+    "useless_talent": "Can solve a Rubik's cube",
+    "fun_fact": "Has visited 40 states"
+   }
+  },
+  {
+   "name": "Test Elena",
+   "answers": {
+    "board_game": "Clue",
+    "best_cook": "Test Ana",
+    "group_chat_role": "Plan maker",
+    "breakfast": "French toast",
+    "dinner": "Sushi",
+    "drink": "Matcha latte",
+    "holiday": "Easter",
+    "movie": "Legally Blonde",
+    "show": "Abbott Elementary",
+    "book": "Little Women",
+    "store": "Sephora",
+    "obsession": "Thrifting",
+    "candy": "Gummy bears",
+    "dance_move": "Cha-cha slide",
+    "ice_cream": "Strawberry",
+    "dream_vacation": "Santorini",
+    "smell": "Ocean air",
+    "emoji": "\u2728",
+    "pizza_topping": "Pineapple",
+    "useless_talent": "Can do a cartwheel",
+    "fun_fact": "Has a black belt"
+   }
+  },
+  {
+   "name": "Test Fay",
+   "answers": {
+    "board_game": "Scrabble",
+    "best_cook": "Test Jules",
+    "group_chat_role": "Voice note enthusiast",
+    "breakfast": "Avocado toast",
+    "dinner": "Salmon",
+    "drink": "Herbal tea",
+    "holiday": "Christmas",
+    "movie": "When Harry Met Sally",
+    "show": "Only Murders in the Building",
+    "book": "Jane Eyre",
+    "store": "HomeGoods",
+    "obsession": "Pickleball",
+    "candy": "Butterscotch",
+    "dance_move": "Two-step",
+    "ice_cream": "Vanilla bean",
+    "dream_vacation": "Paris",
+    "smell": "Lilacs",
+    "emoji": "\u2764\ufe0f",
+    "pizza_topping": "Veggie",
+    "useless_talent": "Can fold a fitted sheet perfectly",
+    "fun_fact": "Ran a marathon at 60"
+   }
+  },
+  {
+   "name": "Test Gus",
+   "answers": {
+    "board_game": "Risk",
+    "best_cook": "Test Jules",
+    "group_chat_role": "Historian",
+    "breakfast": "Waffles",
+    "dinner": "Roast chicken",
+    "drink": "Orange juice",
+    "holiday": "Thanksgiving",
+    "movie": "The Sound of Music",
+    "show": "Jeopardy!",
+    "book": "Anne of Green Gables",
+    "store": "A garden center",
+    "obsession": "Birdwatching",
+    "candy": "Peppermint discs",
+    "dance_move": "Waltz",
+    "ice_cream": "Coffee",
+    "dream_vacation": "The Scottish Highlands",
+    "smell": "Fresh-cut grass",
+    "emoji": "\ud83c\udf38",
+    "pizza_topping": "Sausage",
+    "useless_talent": "Can identify birds by song",
+    "fun_fact": "Keeps a diary since age 10"
+   }
+  },
+  {
+   "name": "Test Hugo",
+   "answers": {
+    "board_game": "Ticket to Ride",
+    "best_cook": "Test Ana",
+    "group_chat_role": "Reacts to everything",
+    "breakfast": "Breakfast burrito",
+    "dinner": "Tacos",
+    "drink": "Lemonade",
+    "holiday": "Halloween",
+    "movie": "The Dark Knight",
+    "show": "The Office",
+    "book": "The Hobbit",
+    "store": "Best Buy",
+    "obsession": "Fantasy football",
+    "candy": "M&M's",
+    "dance_move": "Air guitar solo",
+    "ice_cream": "Chocolate",
+    "dream_vacation": "New Zealand",
+    "smell": "Campfire",
+    "emoji": "\ud83e\udd23",
+    "pizza_topping": "Mushrooms",
+    "useless_talent": "Can juggle five balls",
+    "fun_fact": "Once slept in a treehouse for a week"
+   }
+  },
+  {
+   "name": "Test Ivy",
+   "answers": {
+    "board_game": "Wingspan",
+    "best_cook": "Test Elena",
+    "group_chat_role": "GIF gremlin",
+    "breakfast": "Masala dosa",
+    "dinner": "Spaghetti",
+    "drink": "Chai",
+    "holiday": "Diwali",
+    "movie": "Home Alone",
+    "show": "Stranger Things",
+    "book": "Harry Potter",
+    "store": "GameStop",
+    "obsession": "Speedrunning games",
+    "candy": "Twix",
+    "dance_move": "Breakdance freeze",
+    "ice_cream": "Rocky road",
+    "dream_vacation": "Tokyo",
+    "smell": "Popcorn",
+    "emoji": "\ud83d\udc4d",
+    "pizza_topping": "Peppers",
+    "useless_talent": "Can spin a basketball on one finger",
+    "fun_fact": "Ate 30 wings in one sitting"
+   }
+  },
+  {
+   "name": "Test Jules",
+   "answers": {
+    "board_game": "Exploding Kittens",
+    "best_cook": "Test Hugo",
+    "group_chat_role": "Emoji-only replies",
+    "breakfast": "Donuts",
+    "dinner": "Chicken wings",
+    "drink": "Cola",
+    "holiday": "Christmas",
+    "movie": "Ghostbusters",
+    "show": "Bluey",
+    "book": "Goodnight Gorilla",
+    "store": "A toy store",
+    "obsession": "Sticker collecting",
+    "candy": "Kit Kat",
+    "dance_move": "Floss",
+    "ice_cream": "Birthday cake",
+    "dream_vacation": "Orlando",
+    "smell": "Bubblegum",
+    "emoji": "\ud83d\ude0e",
+    "pizza_topping": "Cheese only",
+    "useless_talent": "Can burp the alphabet",
+    "fun_fact": "Never broken a bone"
+   }
+  }
+ ],
+ "questions": [
+  {
+   "category": "movie",
+   "person": "Test Dan",
+   "seconds": 15
+  },
+  {
+   "category": "candy",
+   "options": [
+    "Kit Kat",
+    "Twix",
+    "Hershey bar",
+    "Crunch bar"
+   ],
+   "person": "Test Jules",
+   "seconds": 15,
+   "type": "what_is"
+  },
+  {
+   "category": "best_cook",
+   "seconds": 15,
+   "type": "consensus"
+  },
+  {
+   "category": "board_game",
+   "person": "Test Fay",
+   "seconds": 15
+  },
+  {
+   "answer": "Cheese only",
+   "category": "pizza_topping",
+   "prompt": "How many people take their pizza cheese-only?",
+   "seconds": 20,
+   "type": "prediction"
+  },
+  {
+   "category": "useless_talent",
+   "person": "Test Elena",
+   "seconds": {
+    "pick": 15,
+    "write": 30
+   },
+   "type": "fibbage"
+  },
+  {
+   "type": "leaderboard"
+  },
+  {
+   "category": "board_game",
+   "options": [
+    "Risk",
+    "Monopoly",
+    "Stratego",
+    "Axis & Allies"
+   ],
+   "person": "Test Gus",
+   "seconds": 15,
+   "type": "what_is"
+  },
+  {
+   "category": "emoji",
+   "person": "Test Ben",
+   "seconds": 15
+  },
+  {
+   "category": "candy",
+   "seconds": 20,
+   "type": "majority"
+  },
+  {
+   "category": "dream_vacation",
+   "person": "Test Ivy",
+   "seconds": {
+    "draw": 60,
+    "vote": 20
+   },
+   "type": "drawing"
+  },
+  {
+   "category": "drink",
+   "person": "Test Cara",
+   "seconds": 10
+  },
+  {
+   "type": "interstitial",
+   "emoji": "\ud83c\udfb2",
+   "title": "The Wager Finale",
+   "text": "One last question. Bet up to half your points, last place can bet it all."
+  },
+  {
+   "category": "show",
+   "correct": "Bluey",
+   "options": [
+    "Bluey",
+    "Ted Lasso"
+   ],
+   "prompt": "Final wager: which did more people pick as favorite show, Bluey or Ted Lasso?",
+   "type": "wager"
+  }
+ ]
+}
