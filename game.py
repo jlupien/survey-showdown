@@ -972,6 +972,25 @@ def theme_from_deck(deck):
     return dict(THEMES["christmas"])
 
 
+HOWTO_SLIDES = [
+    {"emoji": "📺", "title": "How to play",
+     "text": "Questions come from the survey everyone filled out. "
+             "Watch the TV, answer on your phone."},
+    {"emoji": "⚡", "title": "Faster is worth more",
+     "text": "Lock in your answer sooner for a bigger speed bonus. "
+             "Correct streaks earn extra points too."},
+    {"emoji": "🎯", "title": "Whose answer is it?",
+     "text": "If two people gave the same answer, picking either one "
+             "scores. If the question is about you, answer anyway, "
+             "it just scores no points."},
+    {"emoji": "🎲", "title": "Special rounds ahead",
+     "text": "Predictions, fibbage, drawing, lightning rounds, and a "
+             "wager finale. Each one explains itself before it starts."},
+    {"emoji": "🏆", "title": "Everyone gets an award",
+     "text": "Leaderboards along the way, final standings at the end, "
+             "and a superlative award for every player."},
+]
+
 class Game:
     """Phases: lobby -> question -> reveal -> (leaderboard) -> question ...
     -> final. Host drives transitions; timer expiry and 'everyone answered'
@@ -993,6 +1012,8 @@ class Game:
         self.reveal_results = []        # per-player results for current reveal
         self.award_index = -1
         self.awards_done = False
+        self.howto_index = -1
+        self.howto_deadline = None
         self._rng = random.Random(seed)
 
     # -- players -----------------------------------------------------------
@@ -1071,7 +1092,13 @@ class Game:
         self.q_index = -1
         self.award_index = -1
         self.awards_done = False
-        self._next_question()
+        if self._howto_slides():
+            self.phase = "howto"
+            self.howto_index = 0
+            self.howto_deadline = time.time() + self.config.get(
+                "HOWTO_SECONDS", 4.5)
+        else:
+            self._next_question()
 
     def _ensure_consensus(self, count):
         """The best-cook consensus question is the one special question:
@@ -1455,6 +1482,9 @@ class Game:
     def tick(self):
         """Called periodically by the server; timer expiry advances the
         stage (write/draw/wager) or reveals."""
+        if self.phase == "howto" and self.howto_deadline and \
+                time.time() >= self.howto_deadline:
+            self._advance_howto()
         if self.phase == "question" and self.time_left() <= 0:
             question = self.current_question
             if question and question.stage in ("countdown", "intro",
@@ -1621,9 +1651,31 @@ class Game:
                 "detail": result.get("detail", "") if result else "",
             })
 
+    def _howto_slides(self):
+        if not self.config.get("HOWTO_SECONDS"):
+            return []
+        if self.deck is not None:
+            custom = self.deck.get("howto", True)
+            if custom is False:
+                return []
+            if isinstance(custom, list):
+                return custom
+        return HOWTO_SLIDES
+
+    def _advance_howto(self):
+        if self.howto_index + 1 < len(self._howto_slides()):
+            self.howto_index += 1
+            self.howto_deadline = time.time() + self.config.get(
+                "HOWTO_SECONDS", 4.5)
+        else:
+            self.howto_index = -1
+            self._next_question()
+
     def advance(self):
         """Host 'next' button, meaning depends on phase/stage."""
-        if self.phase == "question":
+        if self.phase == "howto":
+            self._advance_howto()
+        elif self.phase == "question":
             question = self.current_question
             if question and question.stage in ("countdown", "intro",
                                                "stage_intro", "write",
@@ -1656,7 +1708,10 @@ class Game:
 
 
     def skip(self):
-        if self.phase == "question":
+        if self.phase == "howto":
+            self.howto_index = -1
+            self._next_question()
+        elif self.phase == "question":
             # Discard this question entirely (no scoring changes; answers
             # already given keep their points, which is the friendly rule).
             self._next_question()
@@ -2129,6 +2184,12 @@ class Game:
                 }
         if self.phase in ("leaderboard", "final", "reveal"):
             state["leaderboard"] = self.leaderboard()
+        if self.phase == "howto":
+            slides = self._howto_slides()
+            if 0 <= self.howto_index < len(slides):
+                state["howto"] = dict(slides[self.howto_index],
+                                      index=self.howto_index + 1,
+                                      total=len(slides))
         if self.phase == "interstitial" and question:
             state["interstitial"] = {
                 "title": question.extra.get("title", ""),

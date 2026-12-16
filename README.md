@@ -72,6 +72,13 @@ The host joins on their own phone as a normal player. Questions
 auto-reveal when the timer runs out or everyone has answered. One player
 per survey entry: if someone claims an identity that's taken, the previous
 holder is unlinked (points untouched) and can re-link from their phone.
+Starting the game shows five how-to-play slides on the TV (about
+4.5 seconds each, Space for next, S to skip all): watch the TV and
+answer on your phone, faster answers earn a bigger speed bonus,
+duplicate answers all score, own-question rules, special rounds, and
+awards for everyone. A deck can opt out with `"howto": false` or
+supply its own slide list.
+
 Phones have a **Leave game** button in the lobby and at the end, which
 removes the player from the TV and frees their survey identity.
 

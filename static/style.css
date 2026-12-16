@@ -466,3 +466,5 @@ button:active { transform: scale(.97); }
   .choice-card { padding: .55em .45em; }
   .result-chips { margin-top: 1.6vh; }
 }
+
+.howto-progress { opacity: .65; font-size: 1.1rem; margin-top: 1.2em; }

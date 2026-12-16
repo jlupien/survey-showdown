@@ -284,6 +284,7 @@ function render() {
          ["write", "draw", "wager"].includes((state.question || {}).stage)
          ? "Next stage ▶" : "Reveal answer") :
     phase === "reveal" ? "Next ▶" :
+    phase === "howto" ? "Next ▶" :
     phase === "interstitial" ? "Let's go ▶" :
     phase === "awards" ? "Next award ▶" :
     phase === "final" && !state.awards_done &&
@@ -510,6 +511,22 @@ function render() {
         sfx.tick();
       }
     }
+    return;
+  }
+
+  if (phase === "howto") {
+    const h = state.howto || {};
+    const key = "howto:" + themeKey + ":" + (h.index || 0);
+    if (render._key === key) return;
+    render._key = key;
+    screen.innerHTML = header() +
+      `<div class="interstitial">
+         ${h.emoji ? `<div class="interstitial-emoji">${esc(h.emoji)}</div>` : ""}
+         <h1 class="title interstitial-title">${esc(h.title || "")}</h1>
+         <div class="gold-rule"></div>
+         ${h.text ? `<p class="interstitial-text">${esc(h.text)}</p>` : ""}
+         <p class="howto-progress">${h.index || "?"} of ${h.total || "?"} · host: Space for next, S to skip</p>
+       </div>`;
     return;
   }
 

@@ -776,6 +776,25 @@ class TestSurveyClaim(unittest.TestCase):
         self.assertIsNone(a.identity_taken_by)
 
 
+class TestHowto(unittest.TestCase):
+    def test_slides_then_first_question_and_skip(self):
+        people = respondents()
+        cfg = dict(CONFIG, HOWTO_SECONDS=4.5)
+        game = g.Game(people, cfg, seed=1)
+        game.join("A", "🎄", None)
+        game.start(question_count=3)
+        self.assertEqual(game.phase, "howto")
+        self.assertEqual(game.public_state()["howto"]["index"], 1)
+        for _ in range(len(g.HOWTO_SLIDES)):
+            game.advance()
+        self.assertEqual(game.phase, "question")
+        game2 = g.Game(people, cfg, seed=1)
+        game2.join("A", "🎄", None)
+        game2.start(question_count=3)
+        game2.skip()
+        self.assertEqual(game2.phase, "question")
+
+
 class TestStaticAssets(unittest.TestCase):
     def test_play_js_has_no_undefined_render(self):
         # Regression: play.js used render._key with no render() defined

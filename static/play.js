@@ -547,6 +547,13 @@ function renderGame() {
     }
     if (phase === "question" && submitted && showChoices)
       html += `<p class="step-label">Locked in! Waiting for everyone else…</p>`;
+  } else if (phase === "howto") {
+    const h = state.howto || {};
+    html += `<div class="status-card interstitial-card">
+      <div class="interstitial-emoji">${esc(h.emoji || "📺")}</div>
+      <h2>${esc(h.title || "How to play")}</h2>
+      <p>${esc(h.text || "")}</p>
+    </div>`;
   } else if (phase === "interstitial") {
     const it = state.interstitial || {};
     html += `<div class="status-card interstitial-card">
