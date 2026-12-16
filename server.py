@@ -29,17 +29,17 @@ CONFIG = {
     "PORT": 8000,               # http://<this-mac>:8000/ is the TV screen
     "QUESTION_COUNT": 24,       # auto-generated fallback deck only; a
                                 # curated deck defines its own length
-    "QUESTION_SECONDS": 10,     # answer-stage seconds (after intro)
+    "QUESTION_SECONDS": 12,     # answer-stage seconds (after intro)
     "COUNTDOWN_SECONDS": 3,     # "next question in 3...2...1..." beat
                                 # before the intro (0 = off)
     "PRACTICE": True,           # unscored practice question first
-    "HOWTO_SECONDS": 4.5,       # per how-to-play slide after the lobby
+    "HOWTO": True,              # how-to slides hold until host Space
     "STAGE_INTRO_SECONDS": 3,   # beat between write->pick / draw->vote
     "INTRO_SECONDS": 4,         # read-the-question stage before choices
-                                # appear (0 = off; lightning gets 2);
+                                # appear (0 = off; lightning gets 4);
                                 # deck entries override per question
     "MANY_CHOICES_THRESHOLD": 8,   # at/above this many choices...
-    "MANY_CHOICES_EXTRA_SECONDS": 2,  # ...add this many seconds (10->12)
+    "MANY_CHOICES_EXTRA_SECONDS": 2,  # ...add this many seconds (12->14)
     "LIGHTNING_QUESTIONS": 5,   # fallback deck lightning stretch size
     "LIGHTNING_SECONDS": 7,     # seconds per lightning question
     "LIGHTNING_MULTIPLIER": 2,  # points multiplier in the lightning round

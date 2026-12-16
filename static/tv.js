@@ -8,7 +8,6 @@ let lastPhase = null;
 let lastQuestion = -1;
 let muted = false;
 let audioCtx = null;
-let tickedFor = null;
 
 function esc(s) {
   return String(s).replace(/[&<>"']/g, c => ({
@@ -27,6 +26,7 @@ const DEFAULT_THEME = {
   emoji: "🎄", launch: "🎄 Here we go! 🎄",
   final_text: "Merry Christmas! 🎄",
   background: "#14532d", accent: "#f5c542", particles: "snow",
+  quip_emoji: "🎅",
   avatars: ["🎄", "⛄", "🦌", "🎅", "🤶", "🧝", "🍪", "🥛", "🔔", "⭐",
             "🕯️", "🎁", "❄️", "🦉", "🐧", "🍬", "🧦", "🛷"],
 };
@@ -52,6 +52,8 @@ function applyTheme(raw) {
   root.setProperty("--theme-accent", t.accent);
   root.setProperty("--gold", t.accent);
   root.setProperty("--gold-light", t.accent);
+  root.setProperty("--quip-emoji",
+                   JSON.stringify(t.quip_emoji || "💬"));
   document.title = "" + t.title;
   setParticles(t.particles);
   return true;
@@ -484,38 +486,7 @@ function render() {
     const key = phase + ":" + state.question_number + ":" + kind + ":" +
       stage + ":" + themeKey;
     if (render._key !== key) { screen.innerHTML = html; render._key = key; }
-    if (phase === "question") {
-      const frac = Math.max(0, q.time_left / q.seconds);
-      const bar = document.getElementById("timer-bar");
-      if (bar) {
-        bar.style.width = (frac * 100) + "%";
-        bar.classList.toggle("urgent", q.time_left <= 3.05);
-      }
-      const num = document.getElementById("timer-num");
-      if (num) num.textContent = Math.ceil(q.time_left) + "s";
-      const answered = document.getElementById("answered-count");
-      if (answered) answered.textContent = stage === "countdown"
-        ? "Get ready…"
-        : stage === "intro" || stage === "stage_intro"
-        ? "Answers coming up…"
-        : `${q.answered} of ${state.player_count} ${stageVerb(stage)}`;
-      const introCount = document.getElementById("intro-count");
-      if (introCount) {
-        const wholeLeft = Math.max(0, Math.ceil(q.time_left));
-        if (introCount.textContent !== String(wholeLeft)) {
-          introCount.textContent = wholeLeft;
-          introCount.classList.remove("pop");
-          void introCount.offsetWidth; /* restart the pop animation */
-          introCount.classList.add("pop");
-        }
-      }
-      const whole = Math.ceil(q.time_left);
-      const tickKey = state.question_number + ":" + stage + ":" + whole;
-      if (whole <= 3 && whole >= 1 && tickedFor !== tickKey) {
-        tickedFor = tickKey;
-        sfx.tick();
-      }
-    }
+    if (phase === "question") updateTimerDisplay();
     return;
   }
 
@@ -530,7 +501,7 @@ function render() {
          <h1 class="title interstitial-title">${esc(h.title || "")}</h1>
          <div class="gold-rule"></div>
          ${h.text ? `<p class="interstitial-text">${esc(h.text)}</p>` : ""}
-         <p class="howto-progress">${h.index || "?"} of ${h.total || "?"} · host: Space for next, S to skip</p>
+         <p class="howto-progress">${h.index || "?"} of ${h.total || "?"} · host: Space when everyone has read it, S to skip all</p>
        </div>`;
     return;
   }
@@ -609,10 +580,70 @@ function render() {
   }
 }
 
+/* Timer display interpolates between 600ms polls from a client-side
+   deadline refreshed by every poll, so the bar/number move smoothly
+   and countdown ticks fire exactly when the displayed second changes.
+   Ticks only in countdown/intro/stage_intro beats, never while
+   answering (playtest: ticking during questions is anxiety-inducing). */
+let timerDeadline = null;
+let lastTickWhole = null;
+let lastTickStageKey = "";
+function interpolatedTimeLeft() {
+  const q = state && state.question;
+  if (!q) return 0;
+  if (timerDeadline === null) return q.time_left;
+  return Math.max(0, (timerDeadline - performance.now()) / 1000);
+}
+function updateTimerDisplay() {
+  if (!state || state.phase !== "question" || !state.question) return;
+  const q = state.question;
+  const stage = q.stage || "answer";
+  const left = interpolatedTimeLeft();
+  const frac = q.seconds ? Math.max(0, left / q.seconds) : 0;
+  const bar = document.getElementById("timer-bar");
+  if (bar) {
+    bar.style.width = (frac * 100) + "%";
+    bar.classList.toggle("urgent", left <= 3.05);
+  }
+  const whole = Math.ceil(left);
+  const num = document.getElementById("timer-num");
+  if (num) num.textContent = whole + "s";
+  const answered = document.getElementById("answered-count");
+  if (answered) answered.textContent = stage === "countdown"
+    ? "Get ready…"
+    : stage === "intro" || stage === "stage_intro"
+    ? "Answers coming up…"
+    : `${q.answered} of ${q.eligible_count ?? state.player_count} ${stageVerb(stage)}`;
+  const introCount = document.getElementById("intro-count");
+  if (introCount) {
+    const wholeLeft = Math.max(0, whole);
+    if (introCount.textContent !== String(wholeLeft)) {
+      introCount.textContent = wholeLeft;
+      introCount.classList.remove("pop");
+      void introCount.offsetWidth; /* restart the pop animation */
+      introCount.classList.add("pop");
+    }
+  }
+  const stageKey = state.question_number + ":" + stage + ":" +
+                   (q.practice ? "p" : "");
+  if (stageKey !== lastTickStageKey) {
+    lastTickStageKey = stageKey;
+    lastTickWhole = null;
+  }
+  if (["countdown", "intro", "stage_intro"].includes(stage) &&
+      whole >= 1 && whole <= 3 && whole !== lastTickWhole) {
+    lastTickWhole = whole;
+    sfx.tick();
+  }
+}
+setInterval(updateTimerDisplay, 100);
+
 async function poll() {
   try {
     const res = await fetch("/api/state");
     state = await res.json();
+    timerDeadline = state.question
+      ? performance.now() + state.question.time_left * 1000 : null;
     applyTheme(state.theme);
     render();
   } catch (e) { /* server restarting; keep polling */ }

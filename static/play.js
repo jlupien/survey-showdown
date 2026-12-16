@@ -95,6 +95,7 @@ const DEFAULT_THEME = {
   emoji: "🎄", launch: "🎄 Here we go! 🎄",
   final_text: "Merry Christmas! 🎄",
   background: "#14532d", accent: "#f5c542", particles: "snow",
+  quip_emoji: "🎅",
   avatars: EMOJIS,
 };
 let theme = Object.assign({}, DEFAULT_THEME);
@@ -119,6 +120,8 @@ function applyTheme(raw) {
   root.setProperty("--theme-accent", t.accent);
   root.setProperty("--gold", t.accent);
   root.setProperty("--gold-light", t.accent);
+  root.setProperty("--quip-emoji",
+                   JSON.stringify(t.quip_emoji || "💬"));
   document.title = "Join the " + t.title;
   if (!joined && !t.avatars.includes(pickedEmoji))
     pickedEmoji = t.avatars[Math.floor(Math.random() * t.avatars.length)];
@@ -449,7 +452,12 @@ function renderGame() {
           (kind === "drawing" || kind === "fibbage")) {
         const icon = kind === "drawing" ? "🎨 " : "🤥 ";
         html += `<div class="verdict ${pts > 0 ? "right" : "close"}">${icon}${esc(mine.detail)}${pts ? " " + fmtPoints(pts) + " pts" : ""}</div>`;
-      } else if (mine && mine.own)
+      } else if (state.me.sitting_out)
+        html += `<div class="verdict own">⭐ That was you!</div>
+                 <p style="text-align:center">${kind === "fibbage"
+                   ? "You sat this one out and earned the round average."
+                   : "You sat this one out — no points, streak untouched."}</p>`;
+      else if (mine && mine.own)
         html += `<div class="verdict own">⭐ That was you!</div>
                  <p style="text-align:center">No points for your own answer — nice try though.</p>`;
       else if (mine && (mine.outcome === "off_by_one" ||
@@ -484,7 +492,13 @@ function renderGame() {
       }
       if (r.quip) html += `<p class="quip">${esc(r.quip)}</p>`;
     }
-    if (phase === "question" && submitted &&
+    if (phase === "question" && state.me.sitting_out) {
+      html += `<div class="status-card"><div class="big-emoji">⭐</div>
+        <div class="big-text">This one's about you — sit this one out</div>
+        <p>${kind === "fibbage"
+          ? "Everyone else is writing fakes for your answer. You'll earn the round average."
+          : "Watch everyone else guess. Your streak is safe."}</p></div>`;
+    } else if (phase === "question" && submitted &&
         ["write", "draw", "wager"].includes(stage)) {
       html += `<div class="status-card"><div class="big-text">Locked in! 🔒</div>
         <p>${stage === "wager" && state.me.my_wager !== undefined &&
@@ -529,7 +543,8 @@ function renderGame() {
     /* Choice buttons: answer/pick/vote stages, and the reveal recap.
        Hidden during write/draw/wager so nothing spoils or distracts. */
     const showChoices = phase === "reveal" ||
-      ["answer", "pick", "vote"].includes(stage);
+      (["answer", "pick", "vote"].includes(stage) &&
+       !state.me.sitting_out);
     if (showChoices && (q.choices || []).length) {
       const gallery = q.choices.some(c => c.image);
       html += `<div class="choices-grid${gallery ? " gallery-grid" : ""}${
@@ -627,6 +642,7 @@ function renderGame() {
       (q0.stage || "") + ":" +
       (state.me.my_answer ? state.me.my_answer.choice : "") + ":" +
       (state.me.my_submitted ? "sub" : "") + ":" +
+      (state.me.sitting_out ? "sitout" : "") + ":" +
       state.player_count + ":" + state.me.score + ":" +
       (state.me.identity_taken_by || "") + ":" + relinking + ":" +
       (state.respondents || []).map(r => r.claimed_by || "").join(",") +
@@ -737,7 +753,7 @@ function renderGame() {
       ? "Get ready…"
       : q.stage === "intro" || q.stage === "stage_intro"
       ? "Answers coming up…"
-      : `${q.answered}/${state.player_count} ${stageVerb(q.stage)}`;
+      : `${q.answered}/${q.eligible_count ?? state.player_count} ${stageVerb(q.stage)}`;
     const introCount = document.getElementById("intro-count");
     if (introCount) {
       const wholeLeft = Math.max(0, Math.ceil(q.time_left));

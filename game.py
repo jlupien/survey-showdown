@@ -929,7 +929,7 @@ THEMES = {
         "emoji": "🎄", "launch": "🎄 Here we go! 🎄",
         "final_text": "Merry Christmas! 🎄",
         "background": "#14532d", "accent": "#f5c542",
-        "particles": "snow",
+        "particles": "snow", "quip_emoji": "🎅",
         "avatars": ["🎄", "⛄", "🦌", "🎅", "🤶", "🧝", "🍪", "🥛",
                     "🔔", "⭐", "🕯️", "🧦"],
     },
@@ -941,7 +941,7 @@ THEMES = {
         "emoji": "🔥", "launch": "🔥 Come on in, guys! 🔥",
         "final_text": "The tribe has spoken. 🔥",
         "background": "#3b2314", "accent": "#ff9f43",
-        "particles": "embers",
+        "particles": "embers", "quip_emoji": "🔥",
         "avatars": ["🔥", "🏝️", "🌴", "🥥", "🐚", "🦀", "🗿", "⛺",
                     "🪵", "🌊", "☀️", "🦎"],
     },
@@ -953,7 +953,7 @@ THEMES = {
         "emoji": "⭐", "launch": "⭐ Here we go! ⭐",
         "final_text": "Thanks for playing! ⭐",
         "background": "#1e3a5f", "accent": "#ffd166",
-        "particles": "none",
+        "particles": "none", "quip_emoji": "💬",
         "avatars": ["⭐", "🎈", "🚀", "🎲", "🧩", "🎨", "🎵", "⚽",
                     "🍕", "🐶", "🐱", "🌈"],
     },
@@ -994,8 +994,8 @@ HOWTO_SLIDES = [
              "Correct streaks earn extra points too."},
     {"emoji": "🎯", "title": "Whose answer is it?",
      "text": "If two people gave the same answer, picking either one "
-             "scores. If the question is about you, answer anyway, "
-             "it just scores no points."},
+             "scores. If the question is about you, you sit that one "
+             "out and watch everyone else guess."},
     {"emoji": "🎲", "title": "Special rounds ahead",
      "text": "Predictions, fibbage, drawing, lightning rounds, and a "
              "wager finale. Each one explains itself before it starts."},
@@ -1026,7 +1026,6 @@ class Game:
         self.award_index = -1
         self.awards_done = False
         self.howto_index = -1
-        self.howto_deadline = None
         self._rng = random.Random(seed)
 
     # -- players -----------------------------------------------------------
@@ -1044,7 +1043,7 @@ class Game:
             return player
         token = token or secrets.token_urlsafe(16)
         name = (display_name or "Player").strip()[:24] or "Player"
-        player = Player(token, self._unique_name(name), emoji or "🎄",
+        player = Player(token, self._unique_name(name), emoji or (self.theme.get("avatars") or ["⭐"])[0],
                         survey_id if survey_id else None)
         self.players[token] = player
         self._claim_survey(player)
@@ -1110,8 +1109,6 @@ class Game:
         if self._howto_slides():
             self.phase = "howto"
             self.howto_index = 0
-            self.howto_deadline = time.time() + self.config.get(
-                "HOWTO_SECONDS", 4.5)
         else:
             self._next_question()
 
@@ -1192,14 +1189,15 @@ class Game:
     def _intro_seconds(self, question):
         """Read-the-question stage before choices appear. Deck entries
         can override with seconds {"intro": N}; config INTRO_SECONDS=0
-        disables. Lightning gets a shorter beat."""
+        disables. Lightning still gets a full read beat (playtest: 2s
+        was too quick to take the question in)."""
         if "intro" in question.stage_seconds:
             return question.stage_seconds["intro"]
         base = self.config.get("INTRO_SECONDS", 0)
         if not base:
             return 0
         if self.lightning:
-            return min(2, base)
+            return max(4, base)
         # Unusual mechanics need longer to explain.
         kind_base = {"fibbage": 7, "drawing": 7, "majority": 5,
                      "prediction": 5, "odd_one_out": 5,
@@ -1224,6 +1222,12 @@ class Game:
             return self._intro_seconds(question)
         if question.stage in question.stage_seconds:
             return question.stage_seconds[question.stage]
+        # Pick/vote time scales with how much there is to read/look at
+        # (deck stage_seconds override above still wins).
+        if question.stage == "pick":
+            return min(45, 15 + 3 * max(0, len(question.options) - 5))
+        if question.stage == "vote":
+            return min(50, 20 + 3 * max(0, len(question.options) - 4))
         if question.stage == "answer" and question.seconds_override:
             return question.seconds_override
         if question.stage in STAGE_SECONDS:
@@ -1290,6 +1294,26 @@ class Game:
             return max(0, player.score)
         return max(0, player.score // 2)
 
+    # Kinds where the featured person knows the answer, so they sit
+    # out entirely instead of voting on their own survey entry.
+    SIT_OUT_KINDS = ("whose", "what_is", "odd_one_out", "fibbage")
+
+    def _is_featured(self, player, question):
+        return (player is not None and question is not None
+                and player.survey_id is not None
+                and question.featured_id == player.survey_id)
+
+    def _sits_out(self, player, question=None):
+        question = question if question is not None \
+            else self.current_question
+        return (question is not None
+                and question.kind in self.SIT_OUT_KINDS
+                and self._is_featured(player, question))
+
+    def _eligible_players(self, question=None):
+        return [p for p in self.players.values()
+                if not self._sits_out(p, question)]
+
     def submit(self, token, text=None, image=None, wager=None,
                draft=False):
         """Stage submissions: fibbage fake (text), drawing (image data
@@ -1299,6 +1323,9 @@ class Game:
         if player is None or self.phase != "question" or question is None:
             return None
         key = (self.q_index, question.stage)
+        if self._sits_out(player, question):
+            return {"ok": False,
+                    "error": "This one's about you — sit this one out!"}
         if draft and question.stage in ("write", "draw"):
             # Autosave: stored separately, never counts as submitted, but
             # used if the timer expires before a final submit.
@@ -1342,15 +1369,15 @@ class Game:
         question = self.current_question
         if question is None:
             return 0
+        eligible = self._eligible_players(question)
         if question.stage in ("write", "draw", "wager"):
             key = (self.q_index, question.stage)
-            return sum(1 for p in self.players.values()
-                       if key in p.submissions)
-        return sum(1 for p in self.players.values()
-                   if self.q_index in p.answers)
+            return sum(1 for p in eligible if key in p.submissions)
+        return sum(1 for p in eligible if self.q_index in p.answers)
 
     def _maybe_advance_stage(self):
-        if self.players and self._stage_submitted_count() >= len(self.players):
+        eligible = self._eligible_players()
+        if self.players and self._stage_submitted_count() >= len(eligible):
             self._advance_stage()
 
     def _advance_stage(self):
@@ -1388,7 +1415,7 @@ class Game:
         real = question.extra.get("real_answer", "")
         seen = {normalize(real)}
         options = [{"id": "real", "label": real, "author": None}]
-        for p in self.players.values():
+        for p in self._eligible_players(question):
             fake = p.submissions.get((self.q_index, "write")) or \
                 p.submissions.get((self.q_index, "write_draft"))
             if fake and normalize(fake) not in seen:
@@ -1418,8 +1445,11 @@ class Game:
         if self.q_index in player.answers:
             return player.answers[self.q_index]  # first answer sticks
         question = self.current_question
-        if question.stage not in ("answer", "pick", "vote"):
+        if question is None or question.stage not in ("answer", "pick",
+                                                      "vote"):
             return None
+        if self._sits_out(player, question):
+            return None  # featured person doesn't vote on their own entry
         if choice_id not in question.choices:
             return None
         # Can't pick your own fake / vote for your own drawing.
@@ -1449,8 +1479,6 @@ class Game:
             result["detail"] = ("Practice: that would have been %d points"
                                 % would if correct else
                                 "Practice: no points at stake")
-        elif own and question.kind in ("whose", "what_is", "odd_one_out"):
-            pass  # your own answer: no points, streak untouched
         elif deferred:
             pass  # scored at reveal, when votes are known
         elif question.kind == "wager":
@@ -1504,15 +1532,23 @@ class Game:
     def _maybe_auto_reveal(self):
         if self.phase != "question" or not self.players:
             return
-        if all(self.q_index in p.answers for p in self.players.values()):
+        eligible = self._eligible_players()
+        if all(self.q_index in p.answers for p in eligible):
             self.reveal()
 
     def tick(self):
         """Called periodically by the server; timer expiry advances the
         stage (write/draw/wager) or reveals."""
-        if self.phase == "howto" and self.howto_deadline and \
-                time.time() >= self.howto_deadline:
-            self._advance_howto()
+        if self.phase == "question" and self.players and \
+                not self._eligible_players():
+            question = self.current_question
+            if question and question.stage in ("write", "draw", "wager",
+                                               "countdown", "intro",
+                                               "stage_intro"):
+                pass  # beats/submit stages: host/timer still drives
+            else:
+                self.reveal()
+                return
         if self.phase == "question" and self.time_left() <= 0:
             question = self.current_question
             if question and question.stage in ("countdown", "intro",
@@ -1672,15 +1708,21 @@ class Game:
                 "choice": result["choice"] if result else None,
                 "correct": bool(result and result["correct"]),
                 "outcome": (result.get("outcome", "exact" if result["correct"]
-                                       else "wrong") if result else "none"),
-                "own": bool(result and result["own"]),
+                                       else "wrong") if result
+                            else "own" if self._sits_out(p, question)
+                            else "none"),
+                "own": bool((result and result["own"])
+                            or self._sits_out(p, question)),
                 "points": result["points"] if result else 0,
                 "answered": result is not None,
                 "detail": result.get("detail", "") if result else "",
             })
 
     def _howto_slides(self):
-        if not self.config.get("HOWTO_SECONDS"):
+        # HOWTO (current) or HOWTO_SECONDS (legacy truthy gate) enables
+        # slides; slides now hold until the host advances, no timer.
+        if not (self.config.get("HOWTO") or
+                self.config.get("HOWTO_SECONDS")):
             return []
         if self.deck is not None:
             custom = self.deck.get("howto", True)
@@ -1693,8 +1735,6 @@ class Game:
     def _advance_howto(self):
         if self.howto_index + 1 < len(self._howto_slides()):
             self.howto_index += 1
-            self.howto_deadline = time.time() + self.config.get(
-                "HOWTO_SECONDS", 4.5)
         else:
             self.howto_index = -1
             self._next_question()
@@ -1968,6 +2008,35 @@ class Game:
                 ("🦎 Lizard Friend", "Local wildlife approved",
                  "The island's smallest residents have chosen a favorite."),
             ]
+        elif self.theme["name"] == "generic":
+            fallbacks = [
+                ("⭐ Star Player", "Shines under pressure",
+                 "Awarded for general excellence. The committee was "
+                 "unanimous."),
+                ("✨ Best Emoji Energy", "Immaculate vibes",
+                 "Their emoji carried the whole lobby. Style points "
+                 "are real points."),
+                ("🎈 Balloon Energy", "Impossible to keep down",
+                 "Bounced back from every wrong answer."),
+                ("🚀 Rocket Thinker", "Fast and fearless",
+                 "Answers arrived before the question finished landing."),
+                ("🧩 Puzzle Whisperer", "Pieces fear them",
+                 "An uncanny bond with tricky questions."),
+                ("🎨 Color Commentator", "Vivid opinions",
+                 "Every guess came with flair."),
+                ("🎵 Rhythm Keeper", "Always on beat",
+                 "Steady through every round."),
+                ("⚽ Team Spirit", "Raises the room",
+                 "Made everyone else play better."),
+                ("🍕 Snack Strategist", "Priorities in order",
+                 "Knows what matters at a gathering."),
+                ("🐶 Good Sport", "Tail-wagging attitude",
+                 "Gracious in victory and defeat alike."),
+                ("🌈 Rainbow Energy", "Brightens the board",
+                 "Impossible to miss, in a good way."),
+                ("🎲 Lucky Roller", "Dice fear them",
+                 "Fortune kept showing up uninvited."),
+            ]
         else:
             fallbacks = [
             ("🎄 Spirit of Christmas", "For embodying the season",
@@ -2046,7 +2115,9 @@ class Game:
             "drawing": ["The Louvre has been notified and has questions.",
                         "Somewhere, an art teacher just felt a disturbance."],
             "majority": ["The people have spoken, and they have taste.",
-                         "Majority rules. The minority gets coal."],
+                         "Majority rules. The minority gets coal."
+                         if self.theme["name"] == "christmas"
+                         else "Majority rules. The minority has notes."],
             "prediction": ["Counting your own family is harder than it looks.",
                            "Somewhere between a guess and a census."],
             "odd_one_out": ["One of those was really theirs. The rest were decoys.",
@@ -2068,14 +2139,18 @@ class Game:
                     "A clean sweep. %s" % (
                         "Probst is impressed."
                         if self.theme["name"] == "survivor"
-                        else "Santa is taking notes."),
+                        else "Santa is taking notes."
+                        if self.theme["name"] == "christmas"
+                        else "The judges are impressed."),
                     "Perfect harmony. Nobody tell the group chat."]
         elif correct == 0:
             pool = ["Nobody got that one. Not one of you.",
                     "Zero. %s" % (
                         "Your torches are all snuffed."
                         if self.theme["name"] == "survivor"
-                        else "The Grinch takes this round."),
+                        else "The Grinch takes this round."
+                        if self.theme["name"] == "christmas"
+                        else "The question wins this round."),
                     "That answer was hiding in plain sight all along."]
         elif correct == 1:
             winner = next((p.display_name for p in self.players.values()
@@ -2093,10 +2168,14 @@ class Game:
                 pool = ["A tribe divided. Classic Survivor.",
                         "Half of you just got blindsided.",
                         "This one will be relitigated at Ponderosa."]
-            else:
+            elif self.theme["name"] == "christmas":
                 pool = ["A house divided. Classic Christmas.",
                         "Half of you are getting coal and you know it.",
                         "This one will be relitigated at dinner."]
+            else:
+                pool = ["A house divided. Classic.",
+                        "Half of you are sure. Half of you are wrong.",
+                        "This one will be relitigated later."]
         return pool[seed % len(pool)]
 
     def state_for(self, token=None):
@@ -2182,6 +2261,7 @@ class Game:
                 "seconds": self.question_seconds,
                 "time_left": round(self.time_left(), 2),
                 "answered": self._stage_submitted_count(),
+                "eligible_count": len(self._eligible_players(question)),
             }
             if self.phase == "reveal":
                 votes = Counter()
@@ -2246,6 +2326,9 @@ class Game:
             result = player.answers.get(self.q_index)
             if result:
                 mine["my_answer"] = result
+            mine["sitting_out"] = bool(
+                question and self.phase in ("question", "reveal")
+                and self._sits_out(player, question))
             if question and self.phase == "question":
                 mine["my_submitted"] = (
                     (self.q_index, question.stage) in player.submissions

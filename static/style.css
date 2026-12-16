@@ -266,7 +266,7 @@ button:active { transform: scale(.97); }
 .quip { text-align: center; font-style: italic; margin: 16px auto 0;
         font-size: 1.05rem; color: rgba(247, 217, 138, .88);
         max-width: 42em; line-height: 1.45; }
-.quip::before { content: "🎅"; display: block; font-style: normal;
+.quip::before { content: var(--quip-emoji, "💬"); display: block; font-style: normal;
                 font-size: .95em; margin-bottom: 2px; opacity: .9; }
 .tv-quip { font-family: Georgia, serif;
            font-size: clamp(1.15rem, 2.2vw, 1.65rem); margin-top: 2.2vh; }
@@ -295,10 +295,10 @@ button:active { transform: scale(.97); }
 .choice-card.image-choice img { width: 100%; max-width: 100%; height: auto;
   display: block;
   border-radius: 10px; background: #fff; aspect-ratio: 4 / 3;
-  object-fit: contain; }
+  object-fit: contain; max-height: 26vh; }
 .choice-card .choice-name { display: block; margin-top: .25em; }
 .gallery-grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
   gap: 18px;
 }
 /* The correct-tile scale(1.04) made winning drawings overlap their

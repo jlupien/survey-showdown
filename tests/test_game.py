@@ -141,24 +141,34 @@ class TestScoringAndFlow(unittest.TestCase):
         game = g.Game(people, dict(CONFIG), seed=1)
         return people, game
 
-    def test_own_question_zero_points_streak_kept(self):
+    def test_own_question_sits_out(self):
         people, game = self.make_game()
         deck = {"include_consensus": False, "questions": [{"person": "Sam", "category": "pizza_topping"},
                               {"person": "Sam", "category": "candy"}]}
         game.deck = deck
         sam = game.join("Sam", "🎄", people[2].id)
         other = game.join("Other", "⛄", None)
+        sam.streak = 2
         game.start()
-        # Sam answers their own question correctly: 0 points.
-        result = game.answer(sam.token, people[2].id)
-        self.assertTrue(result["own"])
-        self.assertEqual(result["points"], 0)
+        sam.streak = 2  # start() resets; sit-out must not touch it
+        # Sam is featured: answer rejected, state says sitting out,
+        # denominator excludes Sam.
+        self.assertIsNone(game.answer(sam.token, people[2].id))
+        state = game.state_for(sam.token)
+        self.assertTrue(state["me"]["sitting_out"])
+        self.assertEqual(state["question"]["eligible_count"], 1)
         self.assertEqual(sam.score, 0)
+        self.assertEqual(sam.streak, 2)
+        self.assertEqual(sam.answered_count, 0)
         # Other picks Patricia (also pepperoni): correct via duplicate rule.
         result = game.answer(other.token, people[0].id)
         self.assertTrue(result["correct"])
         self.assertGreater(result["points"], 0)
-        self.assertEqual(game.phase, "reveal")  # everyone answered
+        # Auto-reveal once every *eligible* player answered (Sam sat out).
+        self.assertEqual(game.phase, "reveal")
+        sam_chip = next(r for r in game.reveal_results
+                        if r["name"] == "Sam")
+        self.assertTrue(sam_chip["own"])  # TV hides featured chip
 
     def test_speed_bonus_bounds_and_wrong_answer(self):
         people, game = self.make_game()
@@ -779,10 +789,13 @@ class TestSurveyClaim(unittest.TestCase):
 class TestHowto(unittest.TestCase):
     def test_slides_then_first_question_and_skip(self):
         people = respondents()
-        cfg = dict(CONFIG, HOWTO_SECONDS=4.5)
+        cfg = dict(CONFIG, HOWTO=True)
         game = g.Game(people, cfg, seed=1)
         game.join("A", "🎄", None)
         game.start(question_count=3)
+        self.assertEqual(game.phase, "howto")
+        self.assertEqual(game.state_for()["howto"]["index"], 1)
+        game.tick()  # no auto-advance: slides hold for host Space
         self.assertEqual(game.phase, "howto")
         self.assertEqual(game.state_for()["howto"]["index"], 1)
         for _ in range(len(g.HOWTO_SLIDES)):
@@ -815,6 +828,93 @@ class TestPractice(unittest.TestCase):
         self.assertEqual(p.score, 0)
         self.assertEqual(p.streak, 0)
         self.assertEqual(p.answered_count, 0)
+
+
+class TestSurvivorPlaytestFixes(unittest.TestCase):
+    def _sample(self, deck):
+        with open(os.path.join(os.path.dirname(__file__), "..", "data",
+                               "sample_responses.csv"),
+                  encoding="utf-8") as f:
+            people = g.load_respondents(f.read())
+        game = g.Game(people, dict(CONFIG), deck=deck, seed=3)
+        return people, game
+
+    def test_fibbage_featured_sits_out_write_and_pick(self):
+        deck = {"include_consensus": False,
+                "questions": [{"type": "fibbage", "person": "Test Cara",
+                               "category": "useless_talent"}]}
+        people, game = self._sample(deck)
+        featured_id = next(r.id for r in people if r.name == "Test Cara")
+        featured = game.join("Featured", "🔥", featured_id)
+        others = [game.join("P%d" % i, "⛄", None) for i in range(3)]
+        game.start(question_count=1)
+        self.assertFalse(game.submit(featured.token, text="fake")["ok"])
+        for i, p in enumerate(others):
+            self.assertTrue(game.submit(p.token,
+                                        text="fake %d" % i)["ok"])
+        # Stage advances without waiting on featured.
+        self.assertEqual(game.current_question.stage, "stage_intro")
+        game.advance()
+        self.assertEqual(game.current_question.stage, "pick")
+        self.assertIsNone(game.answer(featured.token, "real"))
+        game.answer(others[0].token, "real")
+        game.answer(others[1].token, "fake:%s" % others[0].token)
+        game.answer(others[2].token, "fake:%s" % others[0].token)
+        self.assertEqual(game.phase, "reveal")
+        expected = round(sum(p.score for p in others) / 3)
+        self.assertEqual(featured.score, expected)  # round average
+        self.assertGreater(featured.score, 0)
+        self.assertEqual(featured.answered_count, 0)
+
+    def test_pick_and_vote_time_scale_with_options(self):
+        deck = {"include_consensus": False,
+                "questions": [{"type": "fibbage", "person": "Test Cara",
+                               "category": "useless_talent"}]}
+        people, game = self._sample(deck)
+        players = [game.join("P%d" % i, "🎄", None) for i in range(10)]
+        game.start(question_count=1)
+        for i, p in enumerate(players):
+            game.submit(p.token, text="fake %d" % i)
+        game.advance()  # stage_intro -> pick, 11 options
+        self.assertEqual(len(game.current_question.options), 11)
+        self.assertEqual(game.question_seconds, 15 + 3 * 6)
+        # Drawing vote scaling + cap.
+        q = g.Question("candy", "Draw", "x", [], kind="drawing",
+                       options=[{"id": "d%d" % i, "label": "x"}
+                                for i in range(10)])
+        q.stage = "vote"
+        self.assertEqual(game._stage_seconds(q), 20 + 3 * 6)
+        q.options = [{"id": "d%d" % i, "label": "x"} for i in range(30)]
+        self.assertEqual(game._stage_seconds(q), 50)
+        q.stage = "pick"
+        self.assertEqual(game._stage_seconds(q), 45)
+        # Deck override still wins.
+        q.stage_seconds = {"pick": 9}
+        self.assertEqual(game._stage_seconds(q), 9)
+
+    def test_lightning_intro_at_least_four_seconds(self):
+        people = respondents()
+        cfg = dict(CONFIG, INTRO_SECONDS=4)
+        deck = {"include_consensus": False, "questions": [
+            {"person": "Sam", "category": "candy", "lightning": True}]}
+        game = g.Game(people, cfg, deck=deck, seed=1)
+        game.join("P", "🎄", None)
+        game.start()
+        self.assertTrue(game.lightning)
+        self.assertEqual(game.current_question.stage, "intro")
+        self.assertGreaterEqual(game.question_seconds, 4)
+
+    def test_theme_quip_emoji_and_generic_no_christmas(self):
+        self.assertEqual(g.theme_from_deck({"theme": "survivor"})
+                         ["quip_emoji"], "🔥")
+        self.assertEqual(g.theme_from_deck({"theme": "generic"})
+                         ["quip_emoji"], "💬")
+        self.assertEqual(g.theme_from_deck(None)["quip_emoji"], "🎅")
+        deck = {"theme": "survivor", "include_consensus": False,
+                "questions": [{"person": "Sam", "category": "candy"}]}
+        game = g.Game(respondents(), dict(CONFIG), deck=deck, seed=1)
+        p = game.join("NoEmoji", None, None)
+        self.assertEqual(p.emoji, "🔥")  # theme avatar, not 🎄
 
 
 class TestStaticAssets(unittest.TestCase):

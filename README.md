@@ -72,8 +72,8 @@ The host joins on their own phone as a normal player. Questions
 auto-reveal when the timer runs out or everyone has answered. One player
 per survey entry: if someone claims an identity that's taken, the previous
 holder is unlinked (points untouched) and can re-link from their phone.
-Starting the game shows five how-to-play slides on the TV (about
-4.5 seconds each, Space for next, S to skip all): watch the TV and
+Starting the game shows five how-to-play slides on the TV (each holds
+until the host hits Space, S skips all): watch the TV and
 answer on your phone, faster answers earn a bigger speed bonus,
 duplicate answers all score, own-question rules, special rounds, and
 awards at the end. Then one unscored practice question with fictional
@@ -90,7 +90,7 @@ removes the player from the TV and frees their survey identity.
 - **Staged reveal:** a 3-second "next question in 3... 2... 1..." beat
   after each reveal (and from the lobby into question 1), then every
   question starts with a read stage (about 4
-  seconds, 2 in lightning, longer for unusual mechanics like fibbage
+  seconds, at least 4 in lightning, longer for unusual mechanics like fibbage
   and drawing): the prompt and a one-line explanation of the
   question type are up, choices hidden, countdown running. Then choices
   appear and the answer timer starts fresh. The first question's read
@@ -98,15 +98,19 @@ removes the player from the TV and frees their survey identity.
 - **Classic questions:** "Whose favorite pizza topping is pepperoni?"
   At most 6 respondents are choices (correct answers always included,
   the rest sampled), so 8-11 players don't mean scanning 11 buttons.
-  Answer timer: 10 seconds (deck entries can override).
+  Answer timer: 12 seconds (deck entries can override). No tick sounds
+  while answering; countdown ticks only in the beats before choices.
 - **Scoring:** 1000 points for correct, plus up to 500 speed bonus scaled
   by time remaining, plus a small streak bonus.
 - **Duplicate answers:** if several people gave the same answer (four
   pepperoni fans), picking *any* of them scores full points. The reveal
   shows everyone who matched.
-- **Your own question:** if the featured answer is yours, you still tap an
-  answer (so nobody can tell), but you earn 0 and your streak is
-  untouched. Your phone tells you "That was you!"
+- **Your own question:** if the featured answer is yours, you sit that
+  one out: no voting on your own survey entry (classic, reversed, and
+  odd-one-out questions), no points, streak untouched, and you don't
+  count toward the answered total. Your phone says "This one's about
+  you — sit this one out." Consensus, prediction, this-or-that,
+  majority, wager, and drawing rounds include everyone as usual.
 - **Best cook (consensus):** "Who is the best cook in the family?"
   Correct = whoever was named most in the survey; the reveal shows only
   the anonymous tally, never who voted for whom. Always asked early
@@ -127,11 +131,14 @@ removes the player from the TV and frees their survey identity.
   people's real answers, or hand-written decoys in the deck config).
   Pick the one that's really theirs.
 - **Fibbage:** write a convincing fake answer to someone's survey prompt
-  (30s), then pick the real one (15s). +500 per person you fool. The
-  featured person sits out picking but earns the average of what everyone
-  else earned that round, so being featured is never a penalty.
+  (40s), then pick the real one (15s, +3s per option over 5, up to 45s,
+  so big groups get time to read every fib). +500 per person you fool.
+  The featured person sits out writing and picking but earns the average
+  of what everyone else earned that round, so being featured is never a
+  penalty.
 - **Drawing round:** everyone draws the same survey answer on their phone
-  (60s), then anonymous gallery vote (20s). +400 per vote your drawing
+  (60s), then anonymous gallery vote (20s, +3s per drawing over 4, up
+  to 50s; the TV gallery shrinks tiles to fit about ten drawings). +400 per vote your drawing
   gets, +500 for backing the winner. No voting for your own. A short
   interstitial separates drawing from voting (same between fibbage
   writing and picking), and phone verdicts say what the points were for
@@ -299,11 +306,11 @@ scoring and fallback behavior:
 CONFIG = {
     "PORT": 8000,
     "QUESTION_COUNT": 24,       # auto-generated fallback deck only
-    "QUESTION_SECONDS": 10,     # answer-stage seconds; deck overrides
+    "QUESTION_SECONDS": 12,     # answer-stage seconds; deck overrides
     "COUNTDOWN_SECONDS": 3,     # beat before each intro (0 = off)
     "INTRO_SECONDS": 4,         # read stage before choices (0 = off)
     "MANY_CHOICES_THRESHOLD": 8,
-    "MANY_CHOICES_EXTRA_SECONDS": 2,  # 8+ choices -> 12 seconds
+    "MANY_CHOICES_EXTRA_SECONDS": 2,  # 8+ choices -> 14 seconds
     "LIGHTNING_QUESTIONS": 5,   # fallback deck lightning stretch size
     "LIGHTNING_SECONDS": 7,
     "LIGHTNING_MULTIPLIER": 2,
