@@ -784,7 +784,7 @@ class TestHowto(unittest.TestCase):
         game.join("A", "🎄", None)
         game.start(question_count=3)
         self.assertEqual(game.phase, "howto")
-        self.assertEqual(game.public_state()["howto"]["index"], 1)
+        self.assertEqual(game.state_for()["howto"]["index"], 1)
         for _ in range(len(g.HOWTO_SLIDES)):
             game.advance()
         self.assertEqual(game.phase, "question")
