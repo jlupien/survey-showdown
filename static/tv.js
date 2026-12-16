@@ -81,6 +81,73 @@ const sfx = {
                      beep(f, 0.45, "triangle", 0.16, i * 0.17)); },
 };
 
+
+/* Lobby music: an original tribal-drum loop synthesized live (no audio
+   files, nothing sampled or copied). Survivor theme only, lobby only.
+   Browsers block audio before a user gesture, so it starts on the
+   host's first click or keypress on the TV screen. */
+let lobbyMusicTimer = null;
+function drumHit(freq, when, gain) {
+  if (muted) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const t = audioCtx.currentTime + when;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, t);
+    osc.frequency.exponentialRampToValueAtTime(freq * 0.55, t + 0.22);
+    g.gain.setValueAtTime(gain, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+    osc.connect(g).connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + 0.3);
+  } catch (e) { /* sound is optional */ }
+}
+function shaker(when) {
+  if (muted) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const t = audioCtx.currentTime + when;
+    const len = Math.floor(audioCtx.sampleRate * 0.06);
+    const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = audioCtx.createBufferSource(); src.buffer = buf;
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = "highpass"; filter.frequency.value = 6000;
+    const g = audioCtx.createGain(); g.gain.value = 0.05;
+    src.connect(filter).connect(g).connect(audioCtx.destination);
+    src.start(t);
+  } catch (e) { /* sound is optional */ }
+}
+function playLobbyBar() {
+  /* One 2-second bar: deep drum pattern, shaker eighths, low chant pad. */
+  drumHit(82, 0, 0.5); drumHit(82, 0.5, 0.32); drumHit(98, 0.75, 0.36);
+  drumHit(82, 1.0, 0.5); drumHit(73, 1.5, 0.4); drumHit(110, 1.75, 0.3);
+  for (let i = 0; i < 8; i++) shaker(i * 0.25);
+  beep(164.8, 1.9, "triangle", 0.045, 0);      /* E3 chant pad */
+  beep(246.9, 1.9, "triangle", 0.03, 0);       /* B3 fifth */
+  beep(329.6, 0.9, "sine", 0.035, 1.0);        /* E4 answer */
+}
+function updateLobbyMusic() {
+  const want = !muted && state && state.phase === "lobby" &&
+               theme && theme.name === "survivor" && audioUnlocked;
+  if (want && lobbyMusicTimer === null) {
+    playLobbyBar();
+    lobbyMusicTimer = setInterval(playLobbyBar, 2000);
+  } else if (!want && lobbyMusicTimer !== null) {
+    clearInterval(lobbyMusicTimer);
+    lobbyMusicTimer = null;
+  }
+}
+let audioUnlocked = false;
+document.addEventListener("pointerdown", () => {
+  audioUnlocked = true; updateLobbyMusic();
+});
+document.addEventListener("keydown", () => {
+  audioUnlocked = true; updateLobbyMusic();
+});
+
 /* ---------------- particles + confetti ----------------
    One rAF loop; mode switches snow / embers / none when the theme
    arrives on the first poll. No duplicate loops. */
@@ -201,6 +268,7 @@ const muteBtn = document.getElementById("mute-btn");
 function toggleMute() {
   muted = !muted;
   muteBtn.textContent = muted ? "🔇 Sound off" : "🔊 Sound on";
+  updateLobbyMusic();
 }
 muteBtn.onclick = toggleMute;
 document.addEventListener("keydown", e => {
@@ -612,6 +680,7 @@ async function poll() {
   try {
     const res = await fetch("/api/state");
     state = await res.json();
+    updateLobbyMusic();
     applyTheme(state.theme);
     render();
   } catch (e) { /* server restarting; keep polling */ }

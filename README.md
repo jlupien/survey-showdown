@@ -82,6 +82,12 @@ the first real question is nobody's tutorial. A deck can opt out of
 practice with `"practice": false`. A deck can opt out with `"howto": false` or
 supply its own slide list.
 
+The Survivor theme lobby plays an original synthesized tribal-drum
+loop (deep drums, shaker, low chant pad; no audio files) once the
+host clicks or presses a key on the TV screen, since browsers block
+audio before a user gesture. It stops when the game starts and
+respects the mute button.
+
 Phones have a **Leave game** button in the lobby and at the end, which
 removes the player from the TV and frees their survey identity.
 
