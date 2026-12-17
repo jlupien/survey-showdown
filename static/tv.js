@@ -583,8 +583,10 @@ function render() {
 /* Timer display interpolates between 600ms polls from a client-side
    deadline refreshed by every poll, so the bar/number move smoothly
    and countdown ticks fire exactly when the displayed second changes.
-   Ticks only in countdown/intro/stage_intro beats, never while
-   answering (playtest: ticking during questions is anxiety-inducing). */
+   Ticks only in the interstitial beats before a question is shown
+   (countdown / stage_intro), never while the question itself is on
+   screen, intro read stage included (playtest: ticking during
+   questions is anxiety-inducing). */
 let timerDeadline = null;
 let lastTickWhole = null;
 let lastTickStageKey = "";
@@ -630,7 +632,7 @@ function updateTimerDisplay() {
     lastTickStageKey = stageKey;
     lastTickWhole = null;
   }
-  if (["countdown", "intro", "stage_intro"].includes(stage) &&
+  if (["countdown", "stage_intro"].includes(stage) &&
       whole >= 1 && whole <= 3 && whole !== lastTickWhole) {
     lastTickWhole = whole;
     sfx.tick();
